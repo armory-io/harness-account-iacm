@@ -53,7 +53,7 @@ resource "harness_platform_resource_group" "this" {
   identifier           = "rs_${local.p}"
   name                 = "Resource set: ${var.set.name}"
   description          = var.set.description
-  allowed_scope_levels = ["account", "organization"]
+  allowed_scope_levels = ["account"]
 
   included_scopes {
     filter     = "EXCLUDING_CHILD_SCOPES"
@@ -77,34 +77,32 @@ resource "harness_platform_resource_group" "this" {
 resource "harness_platform_roles" "ro" {
   identifier           = "rs_${local.p}_ro"
   name                 = "Resource set ${var.set.name}: read only"
-  allowed_scope_levels = ["account", "organization"]
+  allowed_scope_levels = ["account"]
   permissions          = local.ro_permissions
 }
 
 resource "harness_platform_roles" "rw" {
   identifier           = "rs_${local.p}_rw"
   name                 = "Resource set ${var.set.name}: read write"
-  allowed_scope_levels = ["account", "organization"]
+  allowed_scope_levels = ["account"]
   permissions          = local.rw_permissions
 }
 
-# ---- bindings: user group -> RG -> role, one per listed org, created after both exist ---------------------
-# The org list decides where the binding exists; the resource group decides what it reaches.
-# [Verify] an org-scope assignment may reference the account-scope group and role this way.
+# ---- bindings: user group -> RG -> role, at ACCOUNT scope, created after both exist ----------------------
+# The resource group lists account-scope resources, so the binding lives where they live. Groups are account-level
+# (SCIM-provisioned). An org-scope binding would only evaluate against that org's own resources and never reach these.
+# [Verify] an account-scope binding of an account-scope group, RG and role reaches only the listed identifiers.
 locals {
   bindings = {
-    for b in flatten([
-      for org in var.set.orgs : concat(
-        [for g in var.set.access.rw : { key = "${org}/rw/${g}", org = org, group = g, role = harness_platform_roles.rw.identifier }],
-        [for g in var.set.access.ro : { key = "${org}/ro/${g}", org = org, group = g, role = harness_platform_roles.ro.identifier }],
-      )
-    ]) : b.key => b
+    for b in concat(
+      [for g in var.set.access.rw : { key = "rw/${g}", group = g, role = harness_platform_roles.rw.identifier }],
+      [for g in var.set.access.ro : { key = "ro/${g}", group = g, role = harness_platform_roles.ro.identifier }],
+    ) : b.key => b
   }
 }
 
 resource "harness_platform_role_assignments" "this" {
   for_each                  = local.bindings
-  org_id                    = each.value.org
   resource_group_identifier = harness_platform_resource_group.this.identifier
   role_identifier           = each.value.role
   principal {

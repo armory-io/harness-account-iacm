@@ -12,7 +12,6 @@ variable "set" {
   type = object({
     name        = string
     description = optional(string, "")
-    orgs        = list(string)
     github_connectors = optional(map(object({
       name            = string
       url             = string

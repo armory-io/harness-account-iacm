@@ -25,3 +25,14 @@ variable "role_assignments" {
   })))
   default = {}
 }
+
+variable "group_bindings" {
+  description = "Tier grants: SCIM group -> role over a resource group, at account scope (org null) or in one org. [Verify] built-in _account_admin, _organization_admin, _all_resources_including_child_scopes ids"
+  type = list(object({
+    group          = string
+    role           = string
+    resource_group = string
+    org            = optional(string)
+  }))
+  default = []
+}

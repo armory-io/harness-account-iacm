@@ -12,6 +12,21 @@ locals {
   overrides = try(yamldecode(file("${path.module}/overrides.yaml")).overrides, {})
 }
 
+# Teams: one entry = the org the team owns and its org-admin group. Templates reach the shared account org only by PR
+# (see harness-templates-prod teams.yaml, kept in step by scripts/check_contract.py). Groups come from SCIM.
+locals {
+  teams       = try(yamldecode(file("${path.module}/teams.yaml")).teams, {})
+  team_orgs   = { for k, t in local.teams : k => t if try(t.create_org, true) }
+  team_admins = { for k, t in local.teams : k => t if try(t.admin_group, "") != "" }
+}
+
+resource "harness_platform_organization" "team" {
+  for_each    = local.team_orgs
+  identifier  = each.value.org
+  name        = each.value.org
+  description = "Owned by team ${each.key}. Promotes templates to the shared account org by PR."
+}
+
 # Overrides may only change values of identifiers the base defines (identifier parity).
 resource "terraform_data" "overrides_are_subset_of_base" {
   lifecycle {
@@ -32,7 +47,13 @@ module "account" {
     }
   }
   role_assignments = try(yamldecode(file("${path.module}/role_assignments.yaml")), {})
-  depends_on       = [terraform_data.overrides_are_subset_of_base]
+  group_bindings = concat(
+    try(yamldecode(file("${path.module}/group_bindings.yaml")).bindings, []),
+    [for k, t in local.team_admins : {
+      group = t.admin_group, role = "_organization_admin", resource_group = "_all_resources_including_child_scopes", org = t.org
+    }]
+  )
+  depends_on = [terraform_data.overrides_are_subset_of_base, harness_platform_organization.team]
 }
 
 output "variable_identifiers" {
