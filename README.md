@@ -6,6 +6,8 @@ publish service account. It lives in, and runs from, the **production** account,
 ```
 base/                      THE BASE. Canonical account variables (account_variables.yaml), roles (rbac.yaml), module
 accounts/production/       root module: base + overrides.yaml (should be empty: production IS the base)
+accounts/production/teams.yaml   one entry per team: its org and org-admin group (see docs/TEAM-ONBOARDING.md)
+accounts/production/group_bindings.yaml   tier grants: SCIM group -> role -> resource group, account or one org
 accounts/sandbox/          root module: base + overrides.yaml (sandbox runs ahead of base)
 bootstrap/                 one-time: creates the IaCM workspaces (account_sandbox, account_production)
 .harness/pipelines/        iacm-plan (every PR), iacm-promote (merge: sandbox -> canary -> sign-off -> production)

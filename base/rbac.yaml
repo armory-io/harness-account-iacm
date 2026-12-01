@@ -1,4 +1,9 @@
 # Roles from Standard Practice section 10. Assignments of humans/groups live per account in accounts/<env>/.
+# Team tiers (groups are SCIM-provisioned, so every group here is account-level):
+#   account admins -> built-in _account_admin on all resources, at account scope
+#   org admins     -> built-in _organization_admin in their own org only; template_consumer at account scope
+#   limited teams  -> app_team in their own org; template_consumer at account scope (templates from any org)
+# Org admins get NO write at account scope. Account-level templates arrive only through the promotion pipeline.
 roles:
   template_publisher:
     name: Template Publisher
@@ -10,3 +15,12 @@ roles:
   template_break_glass_delete:
     name: Template Break Glass Delete
     permissions: [core_template_view, core_template_delete]
+  # Limited: build and run pipelines in their own org from account/org templates. No template authoring, no RBAC.
+  # [Verify] permission ids against the live account.
+  app_team:
+    name: App Team
+    allowed_scope_levels: [organization, project]
+    permissions: [core_pipeline_view, core_pipeline_create, core_pipeline_edit, core_pipeline_execute,
+                  core_template_view, core_template_access, core_template_copy,
+                  core_service_view, core_environment_view, core_connector_view, core_connector_access,
+                  core_secret_view, core_secret_access]

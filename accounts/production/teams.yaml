@@ -1,0 +1,10 @@
+# One entry per team. Creates the org the team owns and binds its SCIM admin group as org admin there. Nothing at
+# account scope: the team reaches account-level templates only by promotion PR (harness-templates-prod).
+# Keep key, org and prefix identical to harness-templates-prod/teams.yaml (scripts/check_contract.py checks it).
+#   create_org: false   org is created elsewhere (the sandbox org comes from accounts/sandbox)
+#   admin_group:        SCIM group made org admin of the team's org
+teams:
+  sandbox:
+    org: TemplateSandbox
+    prefix: ""
+    create_org: false

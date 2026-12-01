@@ -1,7 +1,6 @@
 # Example set. Copy this file to add one. Everything below is created in the production account in one apply.
 name: Platform Shared
 description: Shared connectors for platform-managed orgs
-orgs: [InternalOps]              # orgs where the bindings are created
 github_connectors:
   shared_github:
     name: Shared GitHub

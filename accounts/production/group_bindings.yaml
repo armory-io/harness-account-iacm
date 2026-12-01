@@ -1,0 +1,11 @@
+# Tier grants, one entry per SCIM group. org omitted = account scope. See base/rbac.yaml for the tier model.
+# Group and org identifiers are placeholders. Each new team is one line here.
+bindings:
+  # Account admins: everywhere.
+  - { group: Harness_Account_Admins, role: _account_admin, resource_group: _all_resources_including_child_scopes }
+
+  # Org admins are not listed here: each team in teams.yaml gets its org and an _organization_admin binding for its
+  # admin_group. Broad inside their own org, nothing else at account scope beyond template_consumer.
+
+  # Limited team: own org only. Templates come from account level or its own org.
+  - { group: Team_B_Users, role: app_team, resource_group: _all_resources_including_child_scopes, org: TeamB }

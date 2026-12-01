@@ -21,7 +21,7 @@ resource "harness_platform_roles" "this" {
   identifier           = each.key
   name                 = each.value.name
   permissions          = each.value.permissions
-  allowed_scope_levels = ["account"]
+  allowed_scope_levels = try(each.value.allowed_scope_levels, ["account"])
 }
 
 # [Verify] resource filter shape. Standard Practice prefers specified resources over "all"; start with
@@ -74,5 +74,22 @@ resource "harness_platform_role_assignments" "extra" {
   principal {
     identifier = each.value.p.identifier
     type       = each.value.p.type
+  }
+}
+
+# ---- group bindings per tier ---------------------------------------------------------------------------
+# One entry = one SCIM (account-level) group bound to a role over a resource group, at account scope (no org) or in one
+# org. Role is a key of rbac.yaml or a built-in (leading underscore). Kept apart from the resource sets on purpose:
+# these are the standing tier grants, the sets are per-resource grants.
+resource "harness_platform_role_assignments" "group" {
+  for_each = { for b in var.group_bindings : "${coalesce(b.org, "account")}/${b.role}/${b.group}" => b }
+
+  org_id                    = each.value.org
+  resource_group_identifier = each.value.resource_group
+  role_identifier           = try(harness_platform_roles.this[each.value.role].identifier, each.value.role)
+  principal {
+    identifier  = each.value.group
+    type        = "USER_GROUP"
+    scope_level = "account"
   }
 }

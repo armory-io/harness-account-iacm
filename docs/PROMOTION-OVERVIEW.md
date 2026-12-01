@@ -8,6 +8,7 @@ Four repos implementing *Harness Account-Level Template Promotion: Standard Prac
 |---|---|---|
 | `harness-templates-sandbox` | sandbox | Author + test templates; hosts the promotion pipeline |
 | `harness-templates-prod` | production | Receives promoted templates by PR; publishes + moves stable |
+| `harness-templates-<team>` | team org | One per team, same layout as the sandbox repo: author, test, promote to the account repo. See [TEAM-ONBOARDING.md](TEAM-ONBOARDING.md) |
 | `harness-account-iacm` | production (IaCM) | Account variables, RBAC, service accounts for **both** accounts, base + overrides |
 | (the design) | Confluence | Policy these repos encode |
 
@@ -25,6 +26,10 @@ Four repos implementing *Harness Account-Level Template Promotion: Standard Prac
         ▼
  publish-production: register, apply stable.yaml, tag   (stable move = its own later PR)
 ```
+
+The sandbox repo is the reference **team repo**: nothing in its flow is special to "sandbox". With more teams the
+picture is N team repos, each promoting by `promote/<team>` PR into the one account repo, which checks the team's
+identifier prefix and is approved by account admins. Teams have no write access at account scope.
 
 ## Demo script
 1. **Bug fix (in place, no consumer action).** Edit `run_security_scan_v1.3.yaml` in sandbox, label `bugfix`.
@@ -75,3 +80,6 @@ and a date before this is used for real.
 | Old agents `template_pr_reviewer` and `plan_explainer` | Created with a placeholder image that does not exist | Delete or rebuild as `harnessAI` worker agents |
 | `publish_production` has no push trigger | Org-scope template registration is not yet proven | Add the trigger once org-scope apply is verified |
 | No branch protection on the template repos | Demo | Require `checks`, PR Title Checker, `pr_validate_prod-Gate`, and code-owner review |
+| Promote GitHub App can open PRs on the account repo for any team | One App, one key, shared by all team repos | Limit the App to opening PRs (no merge, no push to `main`); branch protection is the real control. Ownership is enforced by the account repo's `promotion` check, not by trusting the promoting pipeline |
+| Each team repo carries its own copy of `scripts/check_templates.py` | Quick to stamp | Publish the checks as an account-level step template or image so copies cannot drift |
+| GitX webhook and connector per team org are manual | Not automated | Add to onboarding automation once proven |

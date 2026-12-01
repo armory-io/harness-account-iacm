@@ -3,6 +3,10 @@
 How a template change travels, who or what acts at each step, how it is monitored, and how it is undone.
 Companion to [PROMOTION-OVERVIEW.md](PROMOTION-OVERVIEW.md). Diagrams are Mermaid (GitHub renders them).
 
+> The diagrams show one team repo (`harness-templates-sandbox`, org `TemplateSandbox`), which is the reference for
+> every team. With several teams, each has its own repo and org and opens `promote/<team>` PRs into the same account
+> repo; see [TEAM-ONBOARDING.md](TEAM-ONBOARDING.md).
+
 Legend used throughout: solid boxes exist today; **dashed boxes are planned or still demo-bypassed** (see the
 shortcuts table in the overview).
 
