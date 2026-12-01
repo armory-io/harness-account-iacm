@@ -35,6 +35,27 @@ Steps 2 to 4 land as three PRs, all approved by account admins (CODEOWNERS in bo
   owned by account admins, because stable is a fleet-wide release.
 - **Rollback** is a revert of the promotion PR (`revert-<n>-promote/<team>` passes the same ownership check).
 
+## Prefix: org to account vs. sandbox to production
+There are two different promotions in this design, and the prefix only matters for one of them.
+
+| | Team org to shared account org | Sandbox account to production account |
+|---|---|---|
+| Authors | Many teams | One (account admins) |
+| Where ids must be unique | Org scope: inside one org. Account scope: across **all** teams | Inside each account, and equal in both (identifier parity) |
+| Collision risk | Yes: two teams can each have a `scan` template in their own org, and both land in one account namespace | No: same author, same ids on both sides |
+| `prefix` | Required, e.g. `team_a_` | `""` (the standard templates keep plain names such as `standard_cd`) |
+| Enforced by | `lint` in the team repo, the promote pipeline before the PR, `promotion` check in the account repo | Nothing needed |
+
+Rules for the prefix:
+- **Set it from the first commit.** It is never added during promotion. Renaming a template changes its identity and
+  breaks every pin and reference, so a team that starts unprefixed and renames later is migrating, not promoting.
+- **Same value in three places:** the team repo's `team.yaml`, the account repo's `teams.yaml`, and IaCM's
+  `accounts/production/teams.yaml`. `check_contract.py` fails if they differ.
+- **The empty prefix belongs to the account admins' own team.** It is allowed to use unprefixed ids but not ids that
+  start with another team's prefix, so an unprefixed name can never shadow a team's template.
+- **It covers the whole repo,** including templates that stay local to the team's org. That keeps promotion a plain
+  copy with no renaming; a team that wants an unprefixed local-only template keeps it in a separate repo.
+
 ## Option: one shared authoring repo
 Instead of a repo per team, all teams could author in one repo with a directory per org (`.harness/orgs/<Org>/...`)
 and CODEOWNERS per directory. Less to provision, but one permission boundary and one CI for every team; teams cannot
