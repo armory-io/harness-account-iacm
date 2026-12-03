@@ -2,6 +2,6 @@
 # Empty until the group and org ids are checked against the live account (a binding to a group or org that does not
 # exist fails the whole apply). Org admins are not listed here: teams.yaml binds each team's admin_group.
 # Examples:
-#   - { group: Harness_Account_Admins, role: _account_admin, resource_group: _all_resources_including_child_scopes }
+#   - { group: Account_Admins, role: _account_admin, resource_group: _all_resources_including_child_scopes }
 #   - { group: Team_B_Users, role: app_team, resource_group: _all_resources_including_child_scopes, org: TeamB }
 bindings: []

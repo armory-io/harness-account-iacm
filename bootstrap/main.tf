@@ -90,7 +90,7 @@ resource "harness_platform_pipeline" "this" {
 }
 
 # Merge to main of this repo -> iacm-promote. SKIP_CANARY=true until the canary runner exists (it fails closed);
-# SKIP_APPROVAL stays false: a human in Harness_Account_Admins signs off before production is applied.
+# SKIP_APPROVAL stays false: a human in Account_Admins signs off before production is applied.
 # Needs the webhook on GitHub (Harness registers it through the connector's GitHub App; otherwise add webhook_url by hand).
 resource "harness_platform_triggers" "promote_on_merge" {
   identifier = "iacm_promote_on_merge"

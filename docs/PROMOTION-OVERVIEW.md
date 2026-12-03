@@ -74,7 +74,7 @@ and a date before this is used for real.
 | `prod_publish_key` is an admin key reused for the account IaCM workspaces, both prod and sandbox, the template publish/register pipelines, and passed as `HARNESS_TOKEN` to the `template_pr_review` AI agent | One key was quick to set up | **Rotate it**, move it to a dedicated non-admin service account with only template, variable, role and org rights; give sandbox, the prod publisher and the AI agent separate keys; the agent gets a view-only key. Planned: rotate after testing completes. |
 | `SKIP_CANARY` input on `iacm-promote` | The canary runner is a fail-closed stub | Implement the runner, remove the input |
 | `SKIP_APPROVAL` input on `iacm-promote` | The person who runs the pipeline cannot approve their own run | Remove the input |
-| Approver group is `Harness_Account_Admins`; `template_consumer` goes to `_account_all_users` | The groups `_platform_owners` and `all_engineers` do not exist | Create dedicated groups and point both at them |
+| Approver group is `Account_Admins`; `template_consumer` goes to `_account_all_users` | The groups `_platform_owners` and `all_engineers` do not exist | Create dedicated groups and point both at them |
 | One Harness account; sandbox is the org `TemplateSandbox` | Less setup | Separate accounts, so account-level isolation and variable divergence are real |
 | GitHub App id and installation id are fixed pipeline variables in `pr_validate_prod` | Quick | Move to account variables |
 | Old agents `template_pr_reviewer` and `plan_explainer` | Created with a placeholder image that does not exist | Delete or rebuild as `harnessAI` worker agents |

@@ -12,5 +12,5 @@ github_connectors:
     installation_id: "180662858"
     private_key_ref: account.harness-armoryio-githubconnector   # secret ref; the value stays in Harness
 access:
-  rw: [Harness_Account_Admins]     # user groups; nobody else sees this connector
+  rw: [Account_Admins]     # user groups; nobody else sees this connector
   ro: []

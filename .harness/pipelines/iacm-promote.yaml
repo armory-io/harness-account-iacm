@@ -129,7 +129,7 @@ pipeline:
                     approvalMessage: Review the Plan Production stage (nothing is applied before this approval) and the sandbox canary results.
                     includePipelineExecutionHistory: true
                     approvers:
-                      userGroups: [account.Harness_Account_Admins]
+                      userGroups: [account.Account_Admins]
                       minimumCount: 1
                       disallowPipelineExecutor: true
     - stage:
