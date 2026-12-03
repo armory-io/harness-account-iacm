@@ -1,13 +1,16 @@
-# Example set. Copy this file to add one. Everything below is created in the production account in one apply.
-name: Platform Shared
-description: Shared connectors for platform-managed orgs
+# Platform GitHub App connector, managed as code. Everything below is created in the production account in one apply.
+# Only references live here: the app and installation ids are identifiers (visible in the GitHub App settings, not
+# credentials) and the private key is a Harness secret REFERENCE. Never put a key or token in this file.
+# This is a NEW connector. The existing HarnessArmoryIoGithubConnector is used by every pipeline and is left alone.
+name: Armory IaCM GitHub
+description: GitHub App connector for armory-io, managed by harness-account-iacm
 github_connectors:
-  shared_github:
-    name: Shared GitHub
+  armory_iacm_github:
+    name: Armory IaCM GitHub
     url: https://github.com/armory-io
-    application_id: "000000"       # placeholder
-    installation_id: "000000"      # placeholder
-    private_key_ref: account.shared_github_app_key
+    application_id: "5688774"
+    installation_id: "180662858"
+    private_key_ref: account.harness-armoryio-githubconnector   # secret ref; the value stays in Harness
 access:
-  rw: [Harness_Account_Admins]     # user groups; nobody else sees these connectors
+  rw: [Harness_Account_Admins]     # user groups; nobody else sees this connector
   ro: []

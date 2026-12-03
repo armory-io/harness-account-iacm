@@ -1,4 +1,6 @@
-# Runs on merge to main. Sandbox is applied first; production waits for canary + platform-owner approval.
+# Runs on merge to main (trigger iacm_promote_on_merge, registered by bootstrap/). The ONLY apply path to the production
+# workspace, so nothing reaches production without the sandbox, canary and sign-off stages. Sandbox is applied first;
+# production waits for canary + platform-owner approval, and the approver reads the production plan from the stage before.
 # A PR that only touches accounts/sandbox/ changes nothing in production (its plan is a no-op there).
 # A PR that edits base/ changes both: sandbox applies, then production is held at the approval gate.
 pipeline:
@@ -76,6 +78,19 @@ pipeline:
                       # STUB: trigger the sandbox canary pipelines (harness-templates-sandbox/tests/pipelines) and wait.
                       echo "canary runner not implemented; failing closed" >&2; exit 1
     - stage:
+        name: Plan Production
+        identifier: Plan_Production
+        type: IACM
+        spec:
+          workspace: account_production
+          cloneCodebase: true
+          platform: { os: Linux, arch: Amd64 }
+          runtime: { type: Cloud, spec: {} }
+          execution:
+            steps:
+              - step: { type: IACMTerraformPlugin, name: init, identifier: init_plan, timeout: 10m, spec: { command: init } }
+              - step: { type: IACMTerraformPlugin, name: plan, identifier: plan_prod, timeout: 10m, spec: { command: plan } }
+    - stage:
         name: Approval Bypass Warning
         identifier: Approval_Bypass_Warning
         type: CI
@@ -111,7 +126,7 @@ pipeline:
                   identifier: Platform_Owner_Approval
                   timeout: 1d
                   spec:
-                    approvalMessage: Review the production plan (base/ change) and the sandbox canary results.
+                    approvalMessage: Review the Plan Production stage (nothing is applied before this approval) and the sandbox canary results.
                     includePipelineExecutionHistory: true
                     approvers:
                       userGroups: [account.Harness_Account_Admins]
